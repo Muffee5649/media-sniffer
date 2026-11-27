@@ -183,7 +183,7 @@ function stepLightbox(delta: number): void {
     </section>
   </main>
 
-  <footer>仅用于个人备份与学习，请尊重原作者版权</footer>
+  <footer>由作者独立开发 · 仅用于个人学习，请尊重原作者版权</footer>
 
   <ImageLightbox
     v-if="note && lightboxIndex !== null"
