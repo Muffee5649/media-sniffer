@@ -321,7 +321,7 @@ main {
 .panel textarea {
   width: 100%;
   min-height: 82px;
-  padding: 4px 2px;
+  padding: 4px 46px 4px 2px;
   border: none;
   outline: none;
   resize: vertical;
@@ -330,6 +330,80 @@ main {
   font: inherit;
   font-size: 16px;
   line-height: 1.65;
+}
+
+.panel-field {
+  position: relative;
+}
+
+.paste-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 36, 66, 0.2);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, opacity 0.2s, padding 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.paste-tag svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.paste-label {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: max-width 0.2s, margin-left 0.2s, opacity 0.2s;
+}
+
+.paste-tag:focus-visible {
+  outline: 2px solid rgba(255, 36, 66, 0.45);
+  outline-offset: 2px;
+}
+
+.paste-tag:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+.paste-tag:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 仅指针设备支持悬停展开文字，触屏设备保持图标形态 */
+@media (hover: hover) and (pointer: fine) {
+  .paste-tag:hover:not(:disabled) {
+    padding: 0 11px 0 9px;
+    border-color: rgba(255, 36, 66, 0.35);
+    background: rgba(255, 36, 66, 0.14);
+  }
+
+  .paste-tag:hover:not(:disabled) .paste-label {
+    max-width: 4em;
+    margin-left: 5px;
+    opacity: 1;
+  }
 }
 
 .panel textarea::placeholder {
