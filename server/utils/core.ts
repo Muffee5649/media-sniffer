@@ -7,6 +7,9 @@ const SHORT_LINK_HOSTS = new Set(['xhslink.com', 'xhslink.cn'])
 const MAX_REDIRECTS = 5
 const STATE_MARKER = 'window.__INITIAL_STATE__='
 
+/** 兜底 CDN 域名：无法从签名地址推导时使用 */
+const FALLBACK_IMAGE_ORIGIN = 'https://sns-img-qc.xhscdn.com'
+
 export class NoteError extends Error {}
 
 export interface NoteImage {
@@ -16,7 +19,7 @@ export interface NoteImage {
   thumbUrl?: string
   /** 预览地址（原图缩放并转 JPEG） */
   displayUrl?: string
-  /** 原图不可用时的兜底地址（H5 签名图） */
+  /** 原图不可用时的兜底地址（固定 CDN 域名拼接） */
   fallbackUrl?: string
   /** 实况图对应的视频地址（mp4） */
   livePhotoUrl?: string
@@ -139,6 +142,30 @@ function toHttps(url: string): string {
   return url.replace(/^http:/, 'https:')
 }
 
+/**
+ * 由 fileId 构造原图地址：优先复用签名地址的域名（平台换域名无需改代码），
+ * 推导失败或域名不合法时退回固定 CDN 域名，后者作为兜底地址返回。
+ */
+function resolveOriginalUrl(
+  fileId: string,
+  signedUrl?: string,
+): { url: string; fallbackUrl?: string } {
+  const fallbackUrl = `${FALLBACK_IMAGE_ORIGIN}/${fileId}`
+  if (!signedUrl) return { url: fallbackUrl }
+
+  try {
+    const { hostname, origin } = new URL(toHttps(signedUrl))
+    if (hostname.endsWith('.xhscdn.com')) {
+      const url = `${origin}/${fileId}`
+      // 推导出的域名与兜底域名相同时无需重复请求
+      return { url, fallbackUrl: url === fallbackUrl ? undefined : fallbackUrl }
+    }
+  } catch {
+    // 签名地址异常，走固定域名
+  }
+  return { url: fallbackUrl }
+}
+
 function extractImages(note: any): NoteImage[] {
   const list: any[] = note?.imageList ?? note?.image_list ?? []
   const images: NoteImage[] = []
@@ -151,9 +178,10 @@ function extractImages(note: any): NoteImage[] {
     const h5Url: string | undefined =
       preferred?.url ?? item?.urlDefault ?? item?.urlPre ?? item?.url
 
-    // fileId 可直接拼出 CDN 原图：无水印、保留原始分辨率
+    // fileId 可直接拼出 CDN 原图：优先用签名地址的域名，固定域名作为兜底
     const fileId: string = typeof item?.fileId === 'string' ? item.fileId.trim() : ''
-    const originalUrl = fileId ? `https://sns-img-qc.xhscdn.com/${fileId}` : ''
+    const resolved = fileId ? resolveOriginalUrl(fileId, h5Url) : null
+    const originalUrl = resolved?.url ?? ''
 
     const url = originalUrl || (h5Url ? toHttps(h5Url) : '')
     if (!url) continue
@@ -177,7 +205,7 @@ function extractImages(note: any): NoteImage[] {
       displayUrl: originalUrl
         ? `${originalUrl}?imageView2/2/w/1440/format/jpg`
         : undefined,
-      fallbackUrl: originalUrl && h5Url ? toHttps(h5Url) : undefined,
+      fallbackUrl: resolved?.fallbackUrl,
       livePhotoUrl,
       width: item?.width,
       height: item?.height,
