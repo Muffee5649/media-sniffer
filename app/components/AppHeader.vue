@@ -11,7 +11,7 @@ const { label, toggleTheme } = useTheme()
         <span class="logo">红</span>
         <div class="brand-text">
           <strong>笔记图片提取</strong>
-          <span>粘贴分享链接，下载笔记原图</span>
+          <span>粘贴分享链接，取回文案与原图</span>
         </div>
       </div>
       <div class="topbar-actions">

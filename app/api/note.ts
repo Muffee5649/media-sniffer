@@ -36,10 +36,8 @@ export async function parseNote(text: string): Promise<NoteMeta> {
   })
   const data = (await res.json().catch(() => ({}))) as ParseResponse
   if (!res.ok) throw new Error(data.error || `解析失败（HTTP ${res.status}）`)
-  if (!Array.isArray(data.images) || data.images.length === 0) {
-    throw new Error('该笔记没有可提取的图片')
-  }
-  return data as NoteMeta
+  // 无图片的纯文字笔记同样可以提取文案，不再视为失败
+  return { ...data, images: Array.isArray(data.images) ? data.images : [] } as NoteMeta
 }
 
 export async function requestZip(payload: ZipPayload): Promise<Blob> {

@@ -42,7 +42,11 @@ async function handleParse(): Promise<void> {
     note.value = data
     selected.value = new Set(data.images.map((_, index) => index))
     includeLive.value = data.images.some((image) => image.livePhotoUrl)
-    showToast(`解析成功，共 ${data.images.length} 张图片`)
+    showToast(
+      data.images.length > 0
+        ? `解析成功，共 ${data.images.length} 张图片`
+        : '解析成功，该笔记没有图片，可直接复制文案',
+    )
   } catch (error) {
     showToast(error instanceof Error ? error.message : '解析失败，请稍后重试')
   } finally {
@@ -153,7 +157,7 @@ function stepLightbox(delta: number): void {
   <main>
     <section class="hero">
       <h1>把笔记里的图片<br /><em>一键取下来</em></h1>
-      <p>支持短链、笔记链接和整段分享文案，自动解析图文笔记中的全部图片。</p>
+      <p>支持短链、笔记链接和整段分享文案，自动提取笔记文案与全部原图，手机端也能一键复制文字。</p>
     </section>
 
     <ParsePanel v-model="inputText" :busy="busy" @submit="handleParse" />

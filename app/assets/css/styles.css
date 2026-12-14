@@ -115,6 +115,15 @@ body {
     var(--bg);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
+}
+
+/* 只在交互控件上禁用选字，避免移动端误触高亮；正文文案保持可长按选中 */
+.topbar,
+button,
+.switch,
+.card,
+.lightbox,
+.toast {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -542,6 +551,71 @@ main {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.note-copy {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.copy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.copy-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.copy-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.copy-body {
+  margin: 0;
+  max-height: 8.5em;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* 收起时底部渐隐，提示还有更多文字 */
+.copy-body:not(.expanded) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent);
+}
+
+.copy-body.expanded {
+  max-height: none;
+}
+
+.empty-images {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 .toolbar {
