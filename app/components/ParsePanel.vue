@@ -31,28 +31,14 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-/** PC 端插入光标处；未聚焦时追加到末尾，避免覆盖已有内容 */
-function insertText(content: string): void {
-  const el = textareaRef.value
-  const current = text.value
-
-  if (!el || document.activeElement !== el) {
-    const separator = current && !/\s$/.test(current) ? '\n' : ''
-    text.value = current + separator + content
-    nextTick(() => {
-      el?.focus()
-      el?.setSelectionRange(el.value.length, el.value.length)
-    })
-    return
-  }
-
-  const start = el.selectionStart ?? current.length
-  const end = el.selectionEnd ?? start
-  text.value = current.slice(0, start) + content + current.slice(end)
+/** 点击粘贴时直接覆盖输入框原有内容，避免与上一次的文案混在一起 */
+function replaceText(content: string): void {
+  text.value = content
   nextTick(() => {
+    const el = textareaRef.value
+    if (!el) return
     el.focus()
-    const pos = start + content.length
-    el.setSelectionRange(pos, pos)
+    el.setSelectionRange(el.value.length, el.value.length)
   })
 }
 
@@ -73,7 +59,7 @@ async function pasteFromClipboard(): Promise<void> {
       showToast('剪切板里没有可粘贴的内容')
       return
     }
-    insertText(copied)
+    replaceText(copied)
   } catch {
     // 用户拒绝授权或浏览器限制时，退化为手动粘贴
     textareaRef.value?.focus()
