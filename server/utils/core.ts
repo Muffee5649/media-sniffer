@@ -59,10 +59,13 @@ export function buildImageHeaders(cookie?: string): Record<string, string> {
   return headers
 }
 
-/** 从一段分享文案里提取第一个小红书链接 */
+/**
+ * 从一段分享文案里提取小红书链接。
+ * 文案可能残留多条历史链接（旧链接在前、刚粘贴的新链接在后），取最后一条，避免解析到上一篇笔记。
+ */
 export function extractShareUrl(text: string): string | null {
   const matches = text.match(/https?:\/\/[^\s"'<>，。；、）)】\]]+/g) ?? []
-  const hit = matches.find((item) => {
+  const hits = matches.filter((item) => {
     try {
       const host = new URL(item).hostname
       return SHORT_LINK_HOSTS.has(host) || host.endsWith('xiaohongshu.com')
@@ -70,7 +73,7 @@ export function extractShareUrl(text: string): string | null {
       return false
     }
   })
-  return hit ?? null
+  return hits[hits.length - 1] ?? null
 }
 
 /** 跟随 xhslink 短链的重定向，得到真实笔记地址 */

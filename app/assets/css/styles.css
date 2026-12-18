@@ -1018,3 +1018,173 @@ footer {
     right: 6px;
   }
 }
+
+/* 卡片内实况播放层：覆盖在静态图上，不拦截点击 */
+.card-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.card .live-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.36);
+  line-height: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.card .live-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.card .live-btn.playing svg {
+  animation: live-spin 1.2s linear infinite;
+}
+
+/* 灯箱预览舞台：静态图定尺寸，视频/动图按同尺寸覆盖 */
+.lb-stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.lb-live,
+.lb-gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 实况视频常驻 DOM 以便提前缓冲，未播放时透明且不拦截点击 */
+.lb-live {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.lb-live.is-active {
+  opacity: 1;
+}
+
+.lb-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #000;
+}
+
+.lb-live-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.36);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.lb-live-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.lb-live-btn.playing {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.lb-live-btn.playing svg {
+  animation: live-spin 1.2s linear infinite;
+}
+
+@keyframes live-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 点击瞬间的一次性缩放脉冲，补足 iOS 无法震动的反馈 */
+@keyframes live-pulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.card .live-btn.playing,
+.lb-live-btn.playing {
+  animation: live-pulse 0.2s ease-out;
+}
+
+.lb-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.lb-modes {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lb-modes button {
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.lb-modes button.active {
+  background: #fff;
+  color: #17171a;
+}
+
+.lightbox figcaption {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+

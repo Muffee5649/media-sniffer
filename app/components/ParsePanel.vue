@@ -31,15 +31,25 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-/** 点击粘贴时直接覆盖输入框原有内容，避免与上一次的文案混在一起 */
+/** 粘贴时整体覆盖输入框原有内容，旧文案直接丢弃 */
 function replaceText(content: string): void {
+  // 先直接同步 DOM，再更新状态，避免异步渲染期间旧内容还留在输入框里
+  const el = textareaRef.value
+  if (el) el.value = content
   text.value = content
   nextTick(() => {
-    const el = textareaRef.value
     if (!el) return
     el.focus()
     el.setSelectionRange(el.value.length, el.value.length)
   })
+}
+
+/** 长按输入框手动粘贴时同样整体覆盖，不保留任何旧内容 */
+function onPaste(event: ClipboardEvent): void {
+  const content = event.clipboardData?.getData('text') ?? ''
+  if (!content.trim()) return
+  event.preventDefault()
+  replaceText(content)
 }
 
 async function pasteFromClipboard(): Promise<void> {
@@ -96,6 +106,7 @@ async function pasteFromClipboard(): Promise<void> {
         spellcheck="false"
         placeholder="粘贴分享内容，例如：&#10;练习 前几日的练习 https://xhslink.cn/o/xxxxxxx 先复制这段即可。"
         @keydown="onKeydown"
+        @paste="onPaste"
       ></textarea>
     </div>
     <div class="panel-foot">
